@@ -11,8 +11,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import static com.me.rocks.queue.util.Bytes.byteToLong;
-import static com.me.rocks.queue.util.Bytes.longToByte;
+import static com.me.rocks.queue.util.Bytes.byteToLongLE;
+import static com.me.rocks.queue.util.Bytes.longToByteLE;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.hamcrest.core.Is.is;
 import static org.junit.Assert.*;
@@ -24,7 +24,7 @@ public class RocksDBShould extends RocksShould {
     private static final String QUEUE_NAME = "queue_name";
     private static final String INDEX_NAME = "_" + QUEUE_NAME;
 
-    private final byte[] ONE = longToByte(1);
+    private final byte[] ONE = longToByteLE(1);
     private final byte[] HEAD = "head".getBytes();
     private final byte[] TAIL = "tail".getBytes();
 
@@ -112,8 +112,8 @@ public class RocksDBShould extends RocksShould {
                     WriteOptions writeOptions = new WriteOptions();
                     db.write(writeOptions, writeBatch);
 
-                    long head = byteToLong(db.get(indexColumnFamily, HEAD));
-                    long tail = byteToLong(db.get(indexColumnFamily, TAIL));
+                    long head = byteToLongLE(db.get(indexColumnFamily, HEAD));
+                    long tail = byteToLongLE(db.get(indexColumnFamily, TAIL));
                     String value = Bytes.bytesToString(db.get(columnFamily, KEY.getBytes()));
 
                     assertEquals(head, 2);

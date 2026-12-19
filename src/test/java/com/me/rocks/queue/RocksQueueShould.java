@@ -154,6 +154,40 @@ public class RocksQueueShould extends RocksShould {
         assertArrayEquals(enqueueList.toArray(), dequeueList.toArray());
     }
 
+    @Test public void
+    when_enqueue_more_than_255_elements_should_keep_order_after_reopen() throws RocksQueueException {
+        String dbName = generateDBName();
+        String queueName = generateQueueName();
+        StoreOptions storeOptions = new StoreOptions.Builder().database(dbName).build();
+
+        List<Long> enqueueList = new ArrayList<>();
+
+        RocksStore store = new RocksStore(storeOptions);
+        RocksQueue sourceQueue = store.createQueue(queueName);
+        for (long i = 1; i <= 500; i++) {
+            enqueueList.add(i);
+            sourceQueue.enqueue(Bytes.longToByte(i));
+        }
+        assertEquals(500L, sourceQueue.getTailIndex());
+        store.close();
+
+        RocksStore reopenedStore = new RocksStore(storeOptions);
+        RocksQueue reopenedQueue = reopenedStore.createQueue(queueName);
+
+        assertEquals(0L, reopenedQueue.getHeadIndex());
+        assertEquals(500L, reopenedQueue.getTailIndex());
+        assertEquals(500L, reopenedQueue.getSize());
+
+        List<Long> dequeueList = new ArrayList<>();
+        while (reopenedQueue.getSize() > 0) {
+            QueueItem item = reopenedQueue.dequeue();
+            dequeueList.add(Bytes.byteToLong(item.getValue()));
+        }
+
+        assertArrayEquals(enqueueList.toArray(), dequeueList.toArray());
+        reopenedStore.close();
+    }
+
     private void mockEnqueueTimes(List<Long> enqueueList, int limit) {
         LongStream.iterate(1, i -> i + 1)
                 .limit(limit)
