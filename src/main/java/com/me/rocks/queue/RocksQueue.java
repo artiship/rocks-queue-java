@@ -20,7 +20,8 @@ public class RocksQueue {
 
     private static final byte[] HEAD = Bytes.stringToBytes("head");
     private static final byte[] TAIL = Bytes.stringToBytes("tail");
-    private static final byte[] ONE = Bytes.longToByte(1);
+    // uint64add merge operator decodes operands as little-endian
+    private static final byte[] ONE = Bytes.longToByteLE(1);
 
     private final String queueName;
 
@@ -57,7 +58,7 @@ public class RocksQueue {
             return defaultValue;
         }
 
-        return Bytes.byteToLong(value);
+        return Bytes.byteToLongLE(value);
     }
 
     public long enqueue(byte[] value) throws RocksQueueException {

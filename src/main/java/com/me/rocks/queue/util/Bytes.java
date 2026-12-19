@@ -36,6 +36,26 @@ public class Bytes {
         return 0;
     }
 
+    /**
+     * Encodes a long as 8 little-endian bytes. RocksDB's uint64add merge
+     * operator interprets both existing values and operands as little-endian.
+     */
+    public static byte[] longToByteLE(long value) {
+        return ByteBuffer.allocate(Long.BYTES)
+                .order(ByteOrder.LITTLE_ENDIAN)
+                .putLong(value)
+                .array();
+    }
+
+    public static long byteToLongLE(byte[] data) {
+        if (data != null) {
+            return ByteBuffer.wrap(data, 0, Long.BYTES)
+                    .order(ByteOrder.LITTLE_ENDIAN)
+                    .getLong();
+        }
+        return 0;
+    }
+
     public static byte[] stringToBytes(String key) {
         if(key == null) {
             return null;
